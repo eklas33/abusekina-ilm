@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="ለእስልምና ትምህርቶች የተዘጋጀ የመማሪያ ቤተ መጻሕፍት።">
+  <title>አቡ ሰኪና — የትምህርት ቤተ መጻሕፍት</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="አቡ ሰኪና መነሻ">
+        <span class="brand-mark" aria-hidden="true">አ</span>
+        <span class="brand-copy"><strong>አቡ ሰኪና</strong><small>ተማር · አሰላስል · እደግ</small></span>
+      </a>
+      <label class="search-box" for="globalSearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.2 16.2 4.3 4.3"></path></svg>
+        <input id="globalSearch" type="search" placeholder="ፈልግ" aria-label="ትምህርቶችን፣ መጻሕፍትንና ደረጃዎችን ፈልግ" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <button id="languageToggle" class="language-toggle" type="button" aria-label="የመተግበሪያ ቋንቋን ወደ እንግሊዝኛ ቀይር">English</button>
+      <button id="installApp" class="install-button" type="button" aria-label="ጫን" hidden><span aria-hidden="true">↓</span><strong>ጫን</strong></button>
+      <div class="teacher-badge"><span class="teacher-avatar">UA</span><span><strong>ኡስታዝ አቡ ሰኪና</strong><small>የትምህርት ቤተ መጻሕፍትዎ</small></span></div>
+    </header>
+
+    <main id="appView" class="main-content" tabindex="-1"></main>
+
+    <footer class="site-footer"><span>እውቀት ብርሃን ነው።</span><span>አቡ ሰኪና <i>•</i> በራስዎ ፍጥነት ይማሩ</span></footer>
+  </div>
+
+  <nav id="bottomNav" class="bottom-nav" aria-label="ዋና ምናሌ">
+    <button class="nav-tab" type="button" data-nav="home" aria-current="page"><span aria-hidden="true">⌂</span><small>መነሻ</small></button>
+    <button class="nav-tab" type="button" data-nav="subjects"><span aria-hidden="true">◈</span><small>ትምህርቶች</small></button>
+    <button class="nav-tab" type="button" data-nav="saved"><span aria-hidden="true">♡</span><small>የተቀመጡ</small></button>
+  </nav>
+
+  <section id="audioDock" class="audio-dock" aria-label="የድምፅ ማጫወቻ" hidden>
+    <div class="dock-track">
+      <div class="mini-cover">♫</div>
+      <div class="dock-title"><strong id="dockTitle">ትምህርት ይምረጡ</strong><small id="dockCategory">ኡስታዝ አቡ ሰኪና</small></div>
+      <button id="dockFavorite" class="icon-button dock-heart" type="button" aria-label="ወደ ተወዳጆች ጨምር" title="ወደ ተወዳጆች ጨምር">♡</button>
+    </div>
+    <div class="dock-controls">
+      <div class="transport">
+        <button id="prevTrack" class="player-button" type="button" aria-label="ያለፈው ትምህርት" title="Previous">|◀</button>
+        <button id="togglePlay" class="play-button" type="button" aria-label="አጫውት" title="Play">▶</button>
+        <button id="nextTrack" class="player-button" type="button" aria-label="ቀጣዩ ትምህርት" title="Next">▶|</button>
+      </div>
+      <div class="timeline"><span id="currentTime">0:00</span><input id="seekBar" type="range" min="0" max="100" value="0" aria-label="የድምፅ ሂደት"><span id="totalTime">0:00</span></div>
+    </div>
+    <div class="dock-extras">
+      <label class="speed-control"><span class="sr-only">የማጫወቻ ፍጥነት</span><select id="playbackSpeed" aria-label="የማጫወቻ ፍጥነት"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      <a id="downloadTrack" class="icon-button download-button" href="#" download aria-label="ድምፁን አውርድ" title="Download lesson">↓</a>
+    </div>
+    <audio id="audioElement" preload="metadata"></audio>
+  </section>
+
+  <dialog id="pdfDialog" class="reader-dialog" aria-labelledby="readerTitle">
+    <div class="reader-toolbar"><div><span class="eyebrow">የPDF ማቴሪያል</span><h2 id="readerTitle">ንባብ</h2></div><div class="reader-actions"><a id="pdfDownload" class="button button-light" href="#" download hidden>PDF አውርድ</a><button id="printPdf" class="button button-light" type="button">ናሙናውን አትም</button><button id="closeReader" class="icon-button close-button" type="button" aria-label="አንባቢውን ዝጋ">×</button></div></div>
+    <div id="pdfContent" class="pdf-content"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
