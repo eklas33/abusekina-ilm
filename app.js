@@ -105,7 +105,7 @@ const telegramResources = {
     { title: "ጠቅላላ ምክሮች ለሴቶች", titleAm: "ጠቅላላ ምክሮች ለሴቶች", titleAr: "نصيحة عامة للنساء", icon: "♫", localMaterials: true, trackIds: Array.from({ length: 4 }, (_, index) => `women-${index + 17}`), pdfIndices: [2] },
     { title: "ሪሳለቱል ሂጃብ", titleAr: "رسالة الحجاب", titleAm: "ሪሳለቱል ሂጃብ", icon: "♫", localMaterials: true, trackIds: Array.from({ length: 15 }, (_, index) => `women-${index + 21}`), pdfIndices: [3] },
     { title: "ሸርህ ኡምደቱል መርዓ", titleAr: "شرح عمدة المرأة", titleAm: "ሸርህ ኡምደቱል መርዓ", localMaterials: true, trackIds: Array.from({ length: umdatulMariaLabels.length }, (_, index) => `women-${index + 36}`), pdfIndices: [4] },
-    { title: "Tenbihat ala Ahkam Tekhtessu bil Mu'minat", titleAm: "ተንብሀት ዓላ አህካም ተኽሱ ቢል ሙእሚናት", titleAr: "تنبيهات على أحكام تخُص بالمؤمنات", icon: "♫", localMaterials: true, trackIds: Array.from({ length: tenbihatLabels.length }, (_, index) => `women-${index + 36 + umdatulMariaLabels.length}`) }
+    { title: "Tenbihat ala Ahkam Tekhtessu bil Mu'minat", titleAm: "ተንብሀት ዓላ አህካም ተኽሱ ቢል ሙእሚናት", titleAr: "تنبيهات على أحكام تخُص بالمؤمنات", icon: "♫", localMaterials: true, trackIds: Array.from({ length: tenbihatLabels.length }, (_, index) => `women-${index + 36 + umdatulMariaLabels.length}`), pdfIndices: [5] }
   ],
   ramadan: [
     {
@@ -444,6 +444,7 @@ const pdfFiles = {
   "tazkiya-2": "assets/pdfs/taiyetul-albir.pdf",
   "tazkiya-1": "assets/pdfs/tejdidul-iman.pdf",
   "women-5": "assets/pdfs/sharh-umdatul-maria.pdf",
+  "women-6": "assets/pdfs/tenbihat pdf.pdf",
   "mustalah-1": "assets/pdfs/sherh-beyquniya.pdf",
   "adab-7": "assets/pdfs/adabul-mufred.pdf",
   "adab-5": "assets/pdfs/adabul-ashara-text.pdf",
@@ -468,6 +469,13 @@ const pdfFiles = {
   "women-2": "assets/pdfs/women-topics.pdf",
   "women-3": "assets/pdfs/jamiu-nasiha-women.pdf",
   "women-4": "assets/pdfs/risaletul-hijab.pdf"
+};
+const pdfTitleOverrides = {
+  "women-6": {
+    en: "Tenbihat ala Ahkam Tekhtessu bil Mu'minat",
+    am: "ተንብሀት ዓላ አህካም ተኽሱ ቢል ሙእሚናት",
+    ar: "تنبيهات على أحكام تخص المؤمنات"
+  }
 };
 const icons = { play: "▶", pause: "Ⅱ" };
 const appView = document.querySelector("#appView");
@@ -507,6 +515,9 @@ function localizeResourceTitle(resource) {
   if (language === "ar" && resource.titleAr) return resource.titleAr;
   if (language === "am" && resource.titleAm) return resource.titleAm;
   return resource.title;
+}
+function getPdfTitle(categoryId, index, category) {
+  return pdfTitleOverrides[`${categoryId}-${index + 1}`]?.[language] || category.pdfs[index];
 }
 function getResourceTrackIds(resource) {
   return [
@@ -668,7 +679,7 @@ function renderLocalResource(categoryId, resourceIndex, scrollToTop = true) {
   setActiveNav(activeNav);
   const pdfIndices = resource.pdfIndices || category.pdfs.map((_, index) => index);
   const pdfRows = pdfIndices.map((index) => {
-    const title = category.pdfs[index];
+    const title = getPdfTitle(categoryId, index, category);
     if (!title || !pdfFiles[`${categoryId}-${index + 1}`]) return "";
     return `<div class="pdf-row"><span class="row-icon pdf">PDF</span><span class="row-copy"><strong>${escapeHTML(title)}</strong><small>${escapeHTML(t("pdfMaterial"))}</small></span><button class="row-action" type="button" data-read-pdf="${categoryId}" data-pdf-index="${index}">${escapeHTML(t("read"))}</button></div>`;
   }).filter(Boolean).join("");
@@ -763,7 +774,7 @@ function navigateTo(tab) {
 function renderPdf(categoryId, index) {
   const sourceCategory = getCategory(categoryId);
   const category = sourceCategory ? localizeCategory(sourceCategory) : null;
-  const title = category?.pdfs[index];
+  const title = category ? getPdfTitle(categoryId, index, category) : null;
   if (!category || !title) return;
   activePdf = { categoryId, index };
   document.querySelector("#readerTitle").textContent = title;
