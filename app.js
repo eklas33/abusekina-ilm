@@ -200,6 +200,9 @@ const messages = {
   }
 };
 
+const AUDIO_CDN_BASE = "https://media.githubusercontent.com/media/eklas33/abusekina-ilm/main/";
+const getAudioUrl = (path) =>
+  `${AUDIO_CDN_BASE}${path.split("/").map(encodeURIComponent).join("/")}`;
 const audioFileEntries = (categoryId, firstTrackNumber, directory, filenames) =>
   Object.fromEntries(filenames.map((filename, index) => [
     `${categoryId}-${firstTrackNumber + index}`,
@@ -818,7 +821,7 @@ function startTrack(track, autoplay = true) {
   const download = document.querySelector("#downloadTrack");
   setPlayButtonState(false);
   if (track.src) {
-    const encodedSrc = encodeURI(track.src);
+    const encodedSrc = getAudioUrl(track.src);
     audio.src = encodedSrc;
     applyPlaybackSpeed();
     download.href = encodedSrc;
