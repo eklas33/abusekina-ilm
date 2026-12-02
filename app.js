@@ -472,6 +472,8 @@ const pdfFiles = {
 const icons = { play: "▶", pause: "Ⅱ" };
 const appView = document.querySelector("#appView");
 const audio = document.querySelector("#audioElement");
+const audioPreloader = new Audio();
+audioPreloader.preload = "metadata";
 const audioDock = document.querySelector("#audioDock");
 const dialog = document.querySelector("#pdfDialog");
 const toast = document.querySelector("#toast");
@@ -480,6 +482,7 @@ const languageToggle = document.querySelector("#languageToggle");
 let activeCategory = null;
 let activeResource = null;
 let activeTrack = null;
+let audioPreloadSrc = "";
 let activeNav = "home";
 let toastTimer;
 let searchQuery = "";
@@ -541,6 +544,17 @@ function enableLessonRowPlayback() {
     row.setAttribute("tabindex", "0");
     row.setAttribute("aria-label", playButton.getAttribute("aria-label"));
   });
+}
+function preloadTrack(track) {
+  if (!track?.src) return;
+  const src = getAudioUrl(track.src);
+  if (src === audioPreloadSrc || src === audio.currentSrc) return;
+  audioPreloadSrc = src;
+  audioPreloader.src = src;
+  audioPreloader.load();
+}
+function findTrackById(trackId) {
+  return categories.flatMap((category) => getTrackList(category.id)).find((track) => track.id === trackId);
 }
 function categoryCard(category) {
   const localized = localizeCategory(category);
@@ -676,6 +690,7 @@ function renderLocalResource(categoryId, resourceIndex, scrollToTop = true) {
     <div class="resource-grid">${pdfPanel}${imagePanel}
       <section class="resource-panel"><h2>${escapeHTML(t("audioLessons"))}</h2><p class="panel-subtitle">${escapeHTML(category.name)} · ${tracks.length}</p>${audioGroupRows}</section></div>`;
   enableLessonRowPlayback();
+  preloadTrack(tracks[0]);
   if (scrollToTop) window.scrollTo({ top: 0, behavior: "auto" });
 }
 function renderCategory(categoryId, scrollToTop = true) {
@@ -720,6 +735,7 @@ function renderCategory(categoryId, scrollToTop = true) {
       <section class="category-hero"><span class="category-icon" aria-hidden="true">${category.icon}</span><div><span class="eyebrow">${escapeHTML(t("studyWith"))}</span><h1>${escapeHTML(category.name)}</h1><p>${escapeHTML(category.description)}</p></div></section>
       <div class="resource-grid">${pdfPanel}${audioPanel}<section class="resource-panel ${pdfPanel || audioPanel ? "" : "resource-panel--full"}"><h2>${escapeHTML(t("studyResources"))}</h2><div class="pdf-list">${resourceRows}</div></section></div>`;
     enableLessonRowPlayback();
+    preloadTrack(tracks[0]);
     if (scrollToTop) window.scrollTo({ top: 0, behavior: "auto" });
     return;
   }
@@ -736,6 +752,7 @@ function renderCategory(categoryId, scrollToTop = true) {
     }).join("")}</div>${hasSamplePdfs ? `<p class="resource-note">${escapeHTML(t("sampleWarning"))}</p>` : ""}</section>
     <section class="resource-panel"><h2>${escapeHTML(t("audioLessons"))}</h2><p class="panel-subtitle">${escapeHTML(category.name)} · ${tracks.length}</p><div class="lesson-list">${tracks.map((track) => `<div class="lesson-row"><span class="lesson-number">${String(track.index + 1).padStart(2, "0")}</span><span class="row-copy"><strong>${escapeHTML(track.title)}</strong><small>${language === "ar" ? "الدرس" : language === "am" ? "ትምህርት" : "Lesson"} ${String(track.index + 1).padStart(2, "0")} · ${escapeHTML(track.duration)}</small></span><button class="favorite-inline ${favorites.includes(track.id) ? "active" : ""}" type="button" data-favorite="${track.id}" aria-label="${escapeHTML(favorites.includes(track.id) ? t("removeFavorite") : t("addFavorite"))}">${favorites.includes(track.id) ? "♥" : "♡"}</button><button class="play-inline" type="button" data-play-track="${track.id}" aria-label="${escapeHTML(t("play"))} ${escapeHTML(track.title)}">▶</button></div>`).join("")}</div>${hasMissingAudio ? `<p class="resource-note">${escapeHTML(t("audioWarning"))}</p>` : ""}</section></div>`;
   enableLessonRowPlayback();
+  preloadTrack(tracks[0]);
   if (scrollToTop) window.scrollTo({ top: 0, behavior: "auto" });
 }
 function navigateTo(tab) {
@@ -871,6 +888,12 @@ languageToggle.addEventListener("click", () => {
   if (reading) renderPdf(reading.categoryId, reading.index);
 });
 
+function prepareTrackFromEvent(event) {
+  const playButton = event.target.closest("[data-play-track]");
+  if (playButton) preloadTrack(findTrackById(playButton.dataset.playTrack));
+}
+appView.addEventListener("pointerover", prepareTrackFromEvent);
+appView.addEventListener("focusin", prepareTrackFromEvent);
 appView.addEventListener("click", (event) => {
   if (event.target.closest("[data-show-subjects]")) return renderSubjects();
   const resourceButton = event.target.closest("[data-open-resource]");
@@ -896,7 +919,7 @@ appView.addEventListener("click", (event) => {
   if (favoriteButton) return toggleFavorite(favoriteButton.dataset.favorite);
   const playButton = event.target.closest("[data-play-track]");
   if (playButton) {
-    const track = categories.flatMap((category) => getTrackList(category.id)).find((item) => item.id === playButton.dataset.playTrack);
+    const track = findTrackById(playButton.dataset.playTrack);
     if (track) startTrack(track);
   }
 });
@@ -918,7 +941,7 @@ appView.addEventListener("keydown", (event) => {
   const row = event.target.closest(".lesson-row[data-play-track]");
   if (!row || !["Enter", " "].includes(event.key)) return;
   event.preventDefault();
-  const track = categories.flatMap((category) => getTrackList(category.id)).find((item) => item.id === row.dataset.playTrack);
+  const track = findTrackById(row.dataset.playTrack);
   if (track) startTrack(track);
 });
 document.querySelector("#closeReader").addEventListener("click", () => dialog.close());
